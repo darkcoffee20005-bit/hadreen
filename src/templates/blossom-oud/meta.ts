@@ -49,4 +49,5 @@ export const blossomOud: TemplateMeta = {
   og: 'dark',
   budgetKB: 1400,
   styleTags: ['romantic', 'oriental'],
+  moods: ['blush', 'dark'],
 };

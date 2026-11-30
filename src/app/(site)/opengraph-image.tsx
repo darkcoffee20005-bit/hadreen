@@ -14,7 +14,7 @@ const IVORY = '#f8f3e8';
 export default async function Image() {
   const [brand, line, handle] = await Promise.all([
     shapeLine('حاضرين', { font: 'ArefRuqaa-700', size: 190, color: GOLD, rtl: true }),
-    shapeLine('دعوات زفاف تفاعلية ثلاثية الأبعاد', { font: 'Amiri-400', size: 52, color: IVORY, rtl: true }),
+    shapeLine('دعوات زفاف رقمية بافتتاحية سينمائية', { font: 'Amiri-400', size: 52, color: IVORY, rtl: true }),
     shapeLine('@7adre.n', { font: 'Tajawal-500', size: 30, color: GOLD, rtl: false }),
   ]);
   return new ImageResponse(

@@ -66,5 +66,12 @@ export const sacredGarden: TemplateMeta = {
   closingEn: 'Your presence completes our joy',
   og: 'light',
   budgetKB: 1200,
+  cinematic: {
+    video: '/cinematic/sacred-garden/opening.mp4',
+    poster: '/cinematic/sacred-garden/poster.webp',
+    end: '/cinematic/sacred-garden/end.webp',
+    durationMs: 10_200,
+  },
   styleTags: ['nature', 'classic'],
+  moods: ['ivory', 'blush'],
 };

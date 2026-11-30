@@ -56,6 +56,8 @@ Secrets live only in `.env` (git-ignored); `.env.example` documents every key.
 | `pnpm shots <phase>` | Screenshots at 390×844 and 1440×900 into `screenshots/<phase>/`, including each template's gate / mid-opening / content on both paths (needs the :3100 server). |
 | `pnpm budget` | Bytes before the opening (3D and 2D), draw calls and triangles per template → `reports/budget.md`. Fails over 2.5 MB. |
 | `pnpm previews [template…]` | Records each opening frame by frame and encodes MP4 + WebM + poster into `public/previews/` (needs ffmpeg and a production server). |
+| `bash scripts/cards.sh [template…]` | The site's catalogue media: a 480×854 WebP cover and a light silent MP4 loop per design into `public/cards/` (from the cinematic film when there is one, else the preview). |
+| `pnpm tsx scripts/record-cinematic.ts <template…>` | Records a live 3D opening as a cinematic film (1080×1920, canvas only) into `public/cinematic/<id>/`. |
 | `pnpm static` | Copies detect-gpu's benchmark tables into `public/detect-gpu/`. |
 | `pnpm fonts` | Re-downloads the brand TTFs into `src/assets/fonts` (share images). |
 | `pnpm tsx scripts/land-dots.ts` | Recomputes the globe land dots from Natural Earth. |
@@ -86,6 +88,12 @@ DATABASE_URL=$E2E_DATABASE_URL SITE_URL=http://localhost:3100 NEXT_DIST_DIR=.nex
 - **Kits**: `kit/` (sky, envelope, wax seal, arch, rays), `text3d/GoldText` (Arabic shaped by the browser onto a canvas texture), `audio/` (synthesized foley and placeholder music), `interaction/` (tilt, gyro, hold, scratch), `content/` (the readable page).
 - **Quality tiers** (`quality/tiers.ts`): low / medium / high set DPR, AA, post, bloom, shadows, particles, reflections; the tier steps down live if frames drop.
 - **Capture mode** (`?capture=gate|mid|content|video`): deterministic frames for screenshots, budgets and preview videos. `?tier=` pins the 3D path (QA on software GPUs), `?force2d=1` forces 2D.
+
+## Cinematic openings
+
+A template with `cinematic` in its meta (`{ video, poster, end, durationMs }`, files under `public/cinematic/<id>/`: `opening.mp4`, `opening.webm`, `poster.webp`, `end.webp`) plays that pre-rendered film on every device instead of the live scene: the poster is the gate, the film plays muted under our music on tap (skip button; a failed or stalled film falls back to the 2D opening after 4 s), and its last frame stays behind the content with a slow drift. Reduced motion goes straight to the content over the last frame. `?tier=` still opens the live 3D scene (QA), `?force2d=1` the 2D one. Today: `sacred-garden` (an AI-generated pilot film; the free-plan render carries a HeyGen watermark until it is replaced at the same paths).
+
+Demo invitations accept `?groom=&bride=` («جرّبوا بأسمائكم»): shown for that view only, never saved.
 
 ## Adding a template
 

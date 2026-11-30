@@ -43,4 +43,5 @@ export const destinationLove: TemplateMeta = {
   og: 'dark',
   budgetKB: 1300,
   styleTags: ['travel', 'modern'],
+  moods: ['dark'],
 };

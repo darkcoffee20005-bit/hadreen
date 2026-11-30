@@ -48,4 +48,5 @@ export const oldMoney: TemplateMeta = {
   og: 'dark',
   budgetKB: 1300,
   styleTags: ['classic', 'romantic'],
+  moods: ['garden', 'ivory'],
 };

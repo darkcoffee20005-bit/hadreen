@@ -17,6 +17,7 @@
   --font-display: var(--font-aref), 'Amiri', serif;
   --font-serif: var(--font-amiri), serif;
   --font-ui: var(--font-tajawal), system-ui, sans-serif;
+  --font-site: var(--font-plex), var(--font-tajawal), system-ui, sans-serif;
 }
 
 /* Invitation tokens: set per wedding as CSS variables (see paletteCssVars). */
@@ -298,23 +299,6 @@
 
 /* ───────────────────────── Marketing site ───────────────────────── */
 
-.site-ticker {
-  animation: site-ticker 38s linear infinite;
-}
-[dir='rtl'] .site-ticker {
-  animation-name: site-ticker-rtl;
-}
-@keyframes site-ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes site-ticker-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
-
 /* An eight-pointed star lattice, drawn in CSS, for emerald panels. */
 .site-girih {
   background-image:
@@ -323,18 +307,31 @@
   mask-image: radial-gradient(70% 70% at 50% 50%, black, transparent);
 }
 
-/* The 3D phone: tilt comes from --rx/--ry, set by pointer. */
-.site-phone {
-  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
+/* The cinematic path's last frame, held behind the content: a very slow push-in. */
+@keyframes cinematic-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.cinematic-drift {
+  transform-origin: 50% 40%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-drift {
+    animation: cinematic-drift 30s ease-out forwards;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .site-ticker {
-    animation: none;
-  }
-  .site-phone {
-    transform: none;
-  }
+/* Site sections rising into view (src/site/Reveal.tsx sets html.reveal; without it, all visible). */
+.reveal [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.reveal [data-reveal] {
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }

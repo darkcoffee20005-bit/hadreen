@@ -42,4 +42,5 @@ export const eternalRomance: TemplateMeta = {
   og: 'dark',
   budgetKB: 1300,
   styleTags: ['romantic', 'classic'],
+  moods: ['dark'],
 };

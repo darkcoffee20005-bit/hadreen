@@ -1,4 +1,4 @@
-import { Amiri, Aref_Ruqaa, Cormorant_Garamond, Jost, Pinyon_Script, Tajawal } from 'next/font/google';
+import { Amiri, Aref_Ruqaa, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Jost, Pinyon_Script, Tajawal } from 'next/font/google';
 
 // Self-hosted at build time by next/font, with size-adjusted fallbacks (no layout shift).
 // `subsets` only sets what is preloaded: Arabic. Latin glyphs (handles, English) load on demand.
@@ -13,6 +13,13 @@ export const tajawal = Tajawal({
   subsets: ['arabic'],
   weight: ['400', '500', '700'],
   variable: '--font-tajawal',
+  display: 'swap',
+});
+/** The marketing site's UI face. */
+export const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-plex',
   display: 'swap',
 });
 export const cormorant = Cormorant_Garamond({

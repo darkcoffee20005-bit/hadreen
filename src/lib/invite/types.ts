@@ -81,11 +81,24 @@ export interface TemplateMeta {
   og: 'light' | 'dark';
   budgetKB: number;
   styleTags: StyleTag[];
+  /** One or two colour moods, judged from the opening itself (not the palette variants). */
+  moods: Mood[];
   /**
    * The venue a design was made for (e.g. 'قاعة البيت الأبيض'). Exclusive designs are offered
    * through that venue only: selectable in the admin, never shown on the public site.
    */
   exclusive?: string;
+  /**
+   * A pre-rendered opening film. When set, the invitation plays it on every device instead of
+   * rendering the scene live (three.js is never loaded); `?tier=` still opens the live 3D scene
+   * for QA and recording. Paths are public URLs under /cinematic/<id>/: `video` is the H.264 MP4
+   * (a VP9 WebM with the same name is offered too), `poster` its first frame and `end` its last.
+   */
+  cinematic?: { video: string; poster: string; end: string; durationMs: number };
 }
 
 export type StyleTag = 'classic' | 'romantic' | 'nature' | 'royal' | 'travel' | 'modern' | 'oriental';
+
+/** The colour mood a design reads as at a glance (the site's catalogue filters). */
+export const MOODS = ['dark', 'garden', 'blush', 'ivory', 'gold'] as const;
+export type Mood = (typeof MOODS)[number];

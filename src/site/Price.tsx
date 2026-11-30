@@ -6,7 +6,7 @@ export function Price() {
   return (
     <section id="price" aria-labelledby="price-title" className="relative overflow-hidden bg-emerald px-5 py-24 text-ivory">
       <div aria-hidden="true" className="site-girih absolute inset-0 opacity-[0.07]" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-2">
         <div data-reveal className="mx-auto w-full max-w-md rounded-[2.5rem] border border-gold/40 bg-emerald-deep/70 p-10 text-center shadow-2xl shadow-black/30 backdrop-blur">
           <h2 id="price-title" className="text-sm tracking-wide text-gold">
             {copy.price.title}
@@ -16,7 +16,7 @@ export function Price() {
           <p className="mt-4 font-serif text-lg text-ivory/85">{copy.price.plan}</p>
           <InstagramButton label={copy.price.cta} className="mt-8 w-full" />
         </div>
-        <div>
+        <div id="steps" className="scroll-mt-24">
           <SectionTitle id="steps-title" title={copy.steps.title} tone="light" />
           <ol className="mx-auto mt-10 max-w-md space-y-6" aria-labelledby="steps-title">
             {copy.steps.items.map((step, i) => (

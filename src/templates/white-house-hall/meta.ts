@@ -46,5 +46,6 @@ export const whiteHouseHall: TemplateMeta = {
   og: 'light',
   budgetKB: 1300,
   styleTags: ['classic', 'modern'],
+  moods: ['ivory', 'dark'],
   exclusive: HALL_NAME,
 };

@@ -9,12 +9,13 @@ import { getPublicWedding } from '@/lib/wedding-cache';
 import { loadInviteGuest } from '@/lib/weddings';
 import { formatWeddingDate } from '@/lib/date/format';
 import { labEnabled, siteUrl } from '@/lib/env';
+import { previewNames } from '@/lib/demo';
 
 export const dynamic = 'force-dynamic';
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ g?: string | string[]; lab?: string | string[] }>;
+  searchParams: Promise<{ g?: string | string[]; lab?: string | string[]; groom?: string | string[]; bride?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -36,11 +37,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function InvitePage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { g, lab } = await searchParams;
+  const { g, lab, groom, bride } = await searchParams;
   if (!SLUG_RE.test(slug)) notFound();
 
-  const wedding = await getPublicWedding(slug);
-  if (!wedding) notFound();
+  const found = await getPublicWedding(slug);
+  if (!found) notFound();
+  // «جرّبوا بأسمائكم»: demo invitations only, for this view only (nothing is saved).
+  const names = found.isDemo ? previewNames(groom, bride) : null;
+  const wedding = names ? { ...found, ...names } : found;
   if (wedding.status === 'draft' && !(await isAdmin())) notFound();
 
   const token = typeof g === 'string' && TOKEN_RE.test(g) ? g : null;

@@ -13,7 +13,8 @@ import { stepTier, type Tier } from './quality/tiers';
  * any phase (chunk failure, lost WebGL context); the phase carries on unchanged.
  */
 export type Phase = 'boot' | 'loading' | 'gate' | 'opening' | 'handoff' | 'content';
-export type Path = 'pending' | '3d' | '2d';
+/** 'video': the template's pre-rendered opening film (see TemplateMeta.cinematic). */
+export type Path = 'pending' | '3d' | '2d' | 'video';
 
 /** Loading milestones and their weight in the progress ring. Progress is never faked. */
 export const MILESTONES = { chunk: 0.25, fonts: 0.15, assets: 0.4, shaders: 0.1, audio: 0.1 } as const;
@@ -51,7 +52,7 @@ export interface InviteState {
 }
 
 export interface InviteActions {
-  choosePath(path: '3d' | '2d', tier: Tier, reason?: Reason2D | null): void;
+  choosePath(path: '3d' | '2d' | 'video', tier: Tier, reason?: Reason2D | null): void;
   fallBackTo2d(reason: Reason2D): void;
   shiftTier(direction: -1 | 1): void;
   lockTier(): void;

@@ -44,4 +44,5 @@ export const royalGold: TemplateMeta = {
   og: 'light',
   budgetKB: 1400,
   styleTags: ['royal', 'classic'],
+  moods: ['gold', 'garden'],
 };

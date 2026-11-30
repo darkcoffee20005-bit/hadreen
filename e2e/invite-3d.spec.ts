@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 // SwiftShader WebGL for this file; ?tier= pins the 3D path (detect-gpu would pick 2D for it).
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+test.use({
+  launchOptions: {
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    // test.use replaces the config's launchOptions, so carry its preinstalled-browser override along.
+    ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+  },
+});
 test.setTimeout(150_000);
 
 test('3D path: loads, opens, skips, hands off to the content', async ({ page }) => {

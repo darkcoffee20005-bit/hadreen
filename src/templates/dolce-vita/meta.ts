@@ -45,4 +45,5 @@ export const dolceVita: TemplateMeta = {
   og: 'light',
   budgetKB: 1300,
   styleTags: ['nature', 'modern'],
+  moods: ['garden'],
 };

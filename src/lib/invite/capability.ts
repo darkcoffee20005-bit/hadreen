@@ -7,7 +7,8 @@ export type Reason2D =
   | 'gpu-blocklisted'
   | 'chunk-failed'
   | 'context-lost'
-  | 'timeout';
+  | 'timeout'
+  | 'video-failed';
 
 export interface Capability {
   path: '3d' | '2d';
@@ -51,6 +52,15 @@ export function decideCapability(i: CapabilityInputs): Capability {
   }
   if (i.saveData) tier = 'low';
   return { path: '3d', tier };
+}
+
+/**
+ * Templates with a pre-rendered opening film play it on every device. The live 3D scene stays
+ * reachable for QA (`?tier=`) and for the film recorder (`?capture=video`); `?force2d=1` still
+ * forces the 2D path.
+ */
+export function playsFilm(i: { cinematic: boolean; force2d: boolean; tierOverride: Tier | null; capture: string | null }): boolean {
+  return i.cinematic && !i.force2d && !i.tierOverride && i.capture !== 'video';
 }
 
 export function readQueryOverrides(search: string) {

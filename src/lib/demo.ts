@@ -19,3 +19,29 @@ export function demoSchedule(now: Date): { date: Date; deadline: Date } {
   });
   return { date, deadline: new Date(date.getTime() - 7 * DAY) };
 }
+
+const PREVIEW_NAME_MAX = 24;
+
+/**
+ * «جرّبوا بأسمائكم»: a visitor's names shown on a demo invitation for that one view only (they come
+ * from the URL and are never saved). Letters, spaces and a few joiners; anything else is dropped.
+ * Returns null when a name is missing or empty after cleaning.
+ */
+export function previewName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const clean = raw
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{M}\s'\-ـ]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, PREVIEW_NAME_MAX)
+    .trim();
+  return /\p{L}/u.test(clean) ? clean : null;
+}
+
+export function previewNames(groom: unknown, bride: unknown): { groomName: string; brideName: string; monogram: string } | null {
+  const g = previewName(groom);
+  const b = previewName(bride);
+  if (!g || !b) return null;
+  return { groomName: g, brideName: b, monogram: `${[...g][0]} & ${[...b][0]}` };
+}

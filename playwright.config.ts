@@ -23,6 +23,8 @@ export default defineConfig({
     userAgent:
       'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36',
     trace: 'retain-on-failure',
+    // A preinstalled Chromium (e.g. a cloud container whose browser revision differs from this Playwright).
+    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
   webServer: {
     // Its own build folder, so a dev server on .next can keep running alongside.

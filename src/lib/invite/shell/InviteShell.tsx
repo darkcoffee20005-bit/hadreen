@@ -9,7 +9,7 @@ import { FALLBACK_LOADERS, type FallbackModule } from '@/templates/fallbacks';
 import { SCENE_LOADERS } from '@/templates/scenes';
 import { audio } from '../audio/engine';
 import { track } from '../beacon';
-import { detectCapability, saveOptIn3d } from '../capability';
+import { detectCapability, playsFilm, prefersReducedMotion, readQueryOverrides, saveOptIn3d } from '../capability';
 import { dlog, enableDebugLog } from '../debug-log';
 import { publishProbe, readCapture } from '../capture';
 import { Backdrop2D } from '../fallback/Backdrop2D';
@@ -21,6 +21,7 @@ import { buildSceneView } from '../scene-view';
 import type { InviteView } from '../view';
 import { activateTweaks } from '../lab/tweaks';
 import { Gyro, MuteButton, SkipButton } from './Controls';
+import { CinematicStage } from './Cinematic';
 import { GateAction } from './GateAction';
 
 // three.js and the renderer load only on the 3D path; 2D guests never download them.
@@ -55,6 +56,8 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
   const [fallback, setFallback] = useState<FallbackModule | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [reducedFilm, setReducedFilm] = useState(false);
+  const film = template.cinematic;
   const contentRef = useRef<HTMLDivElement>(null);
 
   // 1. Decide the path once, on the client.
@@ -65,7 +68,14 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
     if (debugOn) enableDebugLog();
     const store = inviteStore.getState();
     store.reset();
-    store.setCapture(readCapture(window.location.search));
+    const capture = readCapture(window.location.search);
+    store.setCapture(capture);
+    // A pre-rendered opening film needs no GPU check: it plays the same on every device.
+    if (playsFilm({ cinematic: Boolean(film), ...readQueryOverrides(window.location.search), capture })) {
+      setReducedFilm(prefersReducedMotion());
+      store.choosePath('video', 'low');
+      return;
+    }
     let cancelled = false;
     detectCapability(window.location.search).then((cap) => {
       if (!cancelled) inviteStore.getState().choosePath(cap.path, cap.tier, cap.reason ?? null);
@@ -73,7 +83,7 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [film]);
 
   // 2. 3D: load the scene chunk and prepare sound in parallel; time out to 2D.
   useEffect(() => {
@@ -219,7 +229,8 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
         // ?at=<seconds> holds another moment of the opening (QA); the default is just past half way.
         const at = Number(new URLSearchParams(window.location.search).get('at'));
         if (s.intro) s.intro.seek(at > 0 ? Math.min(at, s.intro.duration) : s.intro.duration * 0.55);
-        ready(path === '2d' ? openingMs2d / 2 : 900);
+        // The film path publishes `ready` itself once the middle frame has been seeked to.
+        if (path !== 'video') ready(path === '2d' ? openingMs2d / 2 : 900);
       } else s.skip();
     } else if (phase === 'content' && capture === 'content') {
       ready(1200);
@@ -254,7 +265,8 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
   // The painted backdrop fades out at the 3D gate and is gone once the opening starts: a
   // full-screen layer left at opacity 0 over the canvas can still flash as a solid block while
   // Chrome rasterises it.
-  const backdrop = !(path === '3d' && phase !== 'boot' && phase !== 'loading' && phase !== 'gate');
+  const filmStage = Boolean(film) && (path === 'pending' || path === 'video');
+  const backdrop = !filmStage && !(path === '3d' && phase !== 'boot' && phase !== 'loading' && phase !== 'gate');
 
   return (
     <div style={vars} dir={dirOf(view.wedding.lang)} className={`invite-lang-${view.wedding.lang}`} data-path={path} data-phase={phase}>
@@ -265,6 +277,7 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
         </Stage>
       )}
       {path === '2d' && <Backdrop view={sceneView} />}
+      {film && filmStage && <CinematicStage film={film} reducedMotion={reducedFilm} />}
       {debug && <DebugOverlay />}
 
       {/* The content waits, invisible, under the gate; it rises in during the hand-off. */}
@@ -307,7 +320,7 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
 
           <div className="flex w-full flex-1 items-center justify-center">
             {path === '2d' && <Gate view={sceneView} opening={opening} />}
-            {path === '3d' && gateReady && template.gate.gesture === 'tap' && (
+            {(path === '3d' || path === 'video') && gateReady && template.gate.gesture === 'tap' && (
               // The envelope itself is the button: a tap anywhere on it opens the invitation.
               <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-x-0 top-1/4 h-1/2 cursor-pointer" onClick={open} />
             )}
@@ -318,7 +331,7 @@ export function InviteShell({ view, lab = false, children }: { view: InviteView;
               <GateAction
                 gesture={template.gate.gesture}
                 ready={gateReady}
-                progress={path === '2d' ? 1 : progress}
+                progress={path === '3d' ? progress : 1}
                 label={view.wedding.lang === 'ar' ? template.gate.labelAr : template.gate.labelEn}
                 view={sceneView}
                 t={t}
